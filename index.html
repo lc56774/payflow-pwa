@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/payflow-pwa/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="薪流 PayFlow：把工资变成看得见的时间流 · 本地优先 · 无账号。每一秒的努力，都有回响。">
+  <meta name="theme-color" content="#1E4D3F">
+  <meta name="application-name" content="薪流 PayFlow">
+
+  <!-- 覆盖刘海/圆角区域；SafeArea / MediaQuery.paddingOf 会拿到安全区，内容自己避让。 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="薪流 PayFlow">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/Icon-192.png">
+
+  <!-- Favicon（真实 App 图标，不是 Flutter 默认图标） -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+
+  <title>薪流 PayFlow</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* 首帧前的占位：与 manifest 的 theme/background 同色，避免白屏闪烁。 */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #1E4D3F;
+    }
+    #pf-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      box-sizing: border-box;
+      color: #F6F1E7;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      text-align: center;
+      pointer-events: none;
+      user-select: none;
+    }
+    #pf-loading .pf-mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 700;
+      color: #F6F1E7;
+      background: linear-gradient(135deg, #2F6B5D 0%, #123329 100%);
+      border: 1px solid rgba(190, 138, 52, 0.7);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+    }
+    #pf-loading .pf-name {
+      margin-top: 4px;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    #pf-loading .pf-sub {
+      font-size: 12.5px;
+      line-height: 1.6;
+      opacity: 0.82;
+    }
+    #pf-loading .pf-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <!-- 首帧渲染后由 Flutter 的 flutter-first-frame 事件移除；无 JS 时也能看到静态提示。 -->
+  <div id="pf-loading" role="status" aria-live="polite">
+    <div class="pf-mark" aria-hidden="true">薪</div>
+    <div class="pf-name">薪流 PayFlow</div>
+    <div class="pf-sub">把工资变成看得见的时间流 · 本地优先 · 无账号</div>
+    <div class="pf-note">正在打开你的账本…</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('pf-loading');
+      if (el) el.remove();
+    });
+  </script>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // 自建 Service Worker（web/pwa_sw.js）：有网时每次打开都走网络拿最新版
+    // （页面 / flutter_bootstrap.js / main.dart.js 网络优先、绕过 HTTP 缓存；离线回退缓存）。
+    // 不用 Flutter 3.50 默认生成的 flutter_service_worker.js（它只是自注销桩）。
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('pwa_sw.js').catch(function () {
+          // 隐私模式 / 不支持的浏览器：注册失败就当普通网页用，不影响功能。
+        });
+      });
+    }
+  </script>
+</body>
+</html>
